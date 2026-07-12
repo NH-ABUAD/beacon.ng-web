@@ -2,6 +2,7 @@ import HotspotZoneRow from "../../components/admin/HotspotZoneRow";
 import HeatmapPlaceholder from "../../components/admin/HeatmapPlaceholder";
 import WeeklyBarChart from "../../components/admin/WeeklyBarChart";
 import CrimeTypeBar from "../../components/admin/CrimeTypeBar";
+import PageHeader from "../../components/admin/PageHeader";
 
 const hotspotZones = [
   { zone: "Sabo Gari, Kano", reportCount: 29, risk: "High" },
@@ -32,18 +33,31 @@ const crimeTypes = [
 export default function CrimeMapAnalytics() {
   return (
     <div className="flex-1 bg-gray-50 p-4 sm:p-6 lg:p-8 min-w-0 min-h-screen">
+      <PageHeader
+        title="Crime Map & Analytics"
+        subtitle="Heatmap visualization and time-based trend analysis"
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         <div className="lg:col-span-2 bg-white rounded-xl border border-gray-100 p-6">
-          <h2 className="text-lg font-bold text-gray-900 mb-4">Crime hotspot heatmap</h2>
+          <h2 className="text-lg font-bold text-gray-900 mb-4">
+            Crime hotspot heatmap
+          </h2>
           <HeatmapPlaceholder />
         </div>
 
         <div className="bg-white rounded-xl border border-gray-100 p-6">
-          <h2 className="text-lg font-bold text-gray-900 mb-2">Top Hotspot Zones</h2>
+          <h2 className="text-lg font-bold text-gray-900 mb-2">
+            Top Hotspot Zones
+          </h2>
           <div>
             {hotspotZones.map((z) => (
-              <HotspotZoneRow key={z.zone} zone={z.zone} reportCount={z.reportCount} risk={z.risk} />
+              <HotspotZoneRow
+                key={z.zone}
+                zone={z.zone}
+                reportCount={z.reportCount}
+                risk={z.risk}
+              />
             ))}
           </div>
         </div>
@@ -51,12 +65,16 @@ export default function CrimeMapAnalytics() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 bg-white rounded-xl border border-gray-100 p-6">
-          <h2 className="text-lg font-bold text-gray-900 mb-4">Reports this week</h2>
+          <h2 className="text-lg font-bold text-gray-900 mb-4">
+            Reports this week
+          </h2>
           <WeeklyBarChart data={weeklyReports} />
         </div>
 
         <div className="bg-white rounded-xl border border-gray-100 p-6">
-          <h2 className="text-lg font-bold text-gray-900 mb-4">Most common crime type</h2>
+          <h2 className="text-lg font-bold text-gray-900 mb-4">
+            Most common crime type
+          </h2>
           {crimeTypes.map((c) => (
             <CrimeTypeBar key={c.label} label={c.label} percent={c.percent} />
           ))}
