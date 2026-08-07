@@ -2,103 +2,49 @@ import { useState } from "react";
 import FilterBar from "../../components/admin/FilterBar";
 import ReportTableRow from "../../components/admin/ReportTableRow";
 import ReportCard from "../../components/admin/ReportCard";
+import ReportRowSkeleton from "../../components/admin/ReportRowSkeleton";
+import Skeleton from "../../components/admin/Skeleton";
+import ErrorState from "../../components/admin/ErrorState";
 import PageHeader from "../../components/admin/PageHeader";
-
-const reports = [
-  {
-    id: "RQ-2291",
-    type: "Suspicious activity",
-    risk: "Medium",
-    location: "Garki, Abuja",
-    reporter: "Ifeoma K.",
-    time: "2m ago",
-    status: "Pending",
-  },
-  {
-    id: "RQ-2290",
-    type: "Theft",
-    risk: "Low",
-    location: "Garki, Abuja",
-    reporter: "Ifeoma Y.",
-    time: "2m ago",
-    status: "Verified",
-  },
-  {
-    id: "RQ-2292",
-    type: "Suspicious activity",
-    risk: "High",
-    location: "Yaba, Lagos",
-    reporter: "Ifeoma A.",
-    time: "2m ago",
-    status: "Pending",
-  },
-  {
-    id: "RQ-2294",
-    type: "Murder",
-    risk: "High",
-    location: "Ikeja, Lagos",
-    reporter: "Ifaniyi Z.",
-    time: "2m ago",
-    status: "Verified",
-  },
-  {
-    id: "RQ-2295",
-    type: "Assault",
-    risk: "High",
-    location: "Ikeja, Lagos",
-    reporter: "Bola T.",
-    time: "2m ago",
-    status: "Verified",
-  },
-  {
-    id: "RQ-2296",
-    type: "Suspicious activity",
-    risk: "Medium",
-    location: "Yaba, Lagos",
-    reporter: "Sulu V.",
-    time: "2m ago",
-    status: "Rejected",
-  },
-  {
-    id: "RQ-2297",
-    type: "Suspicious activity",
-    risk: "High",
-    location: "Yaba, Lagos",
-    reporter: "Ifeoma A.",
-    time: "2m ago",
-    status: "Flagged",
-  },
-  {
-    id: "RQ-2290",
-    type: "Theft",
-    risk: "Low",
-    location: "Garki, Abuja",
-    reporter: "Ifeoma Y.",
-    time: "2m ago",
-    status: "Verified",
-  },
-  {
-    id: "RQ-2292",
-    type: "Suspicious activity",
-    risk: "High",
-    location: "Yaba, Lagos",
-    reporter: "Ifeoma A.",
-    time: "2m ago",
-    status: "Pending",
-  },
-];
+import {
+  useReports,
+  useVerifyReport,
+  useRejectReport,
+  useFlagReport,
+} from "../../hooks/useReports";
+import { timeAgo } from "../../utils/formatTime";
 
 export default function ReportManagement() {
   const [activeFilter, setActiveFilter] = useState("All");
   const [searchValue, setSearchValue] = useState("");
+  const verifyMutation = useVerifyReport();
+  const rejectMutation = useRejectReport();
+  const flagMutation = useFlagReport();
 
-  const filtered = reports.filter((r) => {
-    const matchesFilter = activeFilter === "All" || r.status === activeFilter;
-    const matchesSearch =
-      r.location.toLowerCase().includes(searchValue.toLowerCase()) ||
-      r.id.toLowerCase().includes(searchValue.toLowerCase());
-    return matchesFilter && matchesSearch;
+  const {
+    data: rawReports,
+    isLoading,
+    isError,
+    refetch,
+  } = useReports({
+    status: activeFilter,
+    search: searchValue,
   });
+
+  const reports = (rawReports || []).map((r) => ({
+    id: r.tracking_code,
+    reportId: r.id,
+    type: r.crime_type,
+    risk: r.priority,
+    location: r.address,
+    reporter: r.anonymous ? "Anonymous" : "—",
+    time: timeAgo(r.created_at),
+    status: r.status,
+  }));
+
+  const handleVerify = (reportId) => verifyMutation.mutate(reportId);
+  const handleReject = (reportId) => rejectMutation.mutate(reportId);
+  const handleFlag = (reportId) => flagMutation.mutate(reportId);
 
   return (
     <div className="flex-1 bg-gray-50 p-4 sm:p-6 lg:p-8 min-w-0 min-h-screen">
@@ -114,40 +60,95 @@ export default function ReportManagement() {
         onSearchChange={setSearchValue}
       />
 
-      {/* Desktop/tablet: real table */}
-      <div className="hidden lg:block bg-white rounded-xl border border-gray-100 p-6 overflow-x-auto">
-        <table className="w-full">
-          <thead>
-            <tr className="text-left text-xs font-semibold text-gray-400 uppercase border-b border-gray-100">
-              <th className="pb-3 pr-4">ID</th>
-              <th className="pb-3 pr-4">Type</th>
-              <th className="pb-3 pr-4">Risk</th>
-              <th className="pb-3 pr-4">Location</th>
-              <th className="pb-3 pr-4">Reporter</th>
-              <th className="pb-3 pr-4">Time</th>
-              <th className="pb-3 pr-4">Status</th>
-              <th className="pb-3"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.map((report, i) => (
-              <ReportTableRow key={i} report={report} />
+      {isError && (
+        <ErrorState message="Couldn't load reports." onRetry={refetch} />
+      )}
+
+      {isLoading && !isError && (
+        <>
+          <div className="hidden lg:block bg-white rounded-xl border border-gray-100 p-6 overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="text-left text-xs font-semibold text-gray-400 uppercase border-b border-gray-100">
+                  <th className="pb-3 pr-4">ID</th>
+                  <th className="pb-3 pr-4">Type</th>
+                  <th className="pb-3 pr-4">Risk</th>
+                  <th className="pb-3 pr-4">Location</th>
+                  <th className="pb-3 pr-4">Reporter</th>
+                  <th className="pb-3 pr-4">Time</th>
+                  <th className="pb-3 pr-4">Status</th>
+                  <th className="pb-3"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {Array.from({ length: 5 }).map((_, i) => <ReportRowSkeleton key={i} />)}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="lg:hidden">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="border border-gray-100 rounded-xl p-4 mb-3">
+                <div className="flex items-center justify-between mb-3">
+                  <Skeleton className="h-4 w-16" />
+                  <Skeleton className="h-6 w-16 rounded-md" />
+                </div>
+                <Skeleton className="h-4 w-32 mb-3" />
+                <Skeleton className="h-8 w-full" />
+              </div>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </div>
+        </>
+      )}
 
-      {/* Mobile/tablet: cards */}
-      <div className="lg:hidden">
-        {filtered.map((report, i) => (
-          <ReportCard key={i} report={report} />
-        ))}
-      </div>
+      {!isLoading && !isError && (
+        <>
+          <div className="hidden lg:block bg-white rounded-xl border border-gray-100 p-6 overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="text-left text-xs font-semibold text-gray-400 uppercase border-b border-gray-100">
+                  <th className="pb-3 pr-4">ID</th>
+                  <th className="pb-3 pr-4">Type</th>
+                  <th className="pb-3 pr-4">Risk</th>
+                  <th className="pb-3 pr-4">Location</th>
+                  <th className="pb-3 pr-4">Reporter</th>
+                  <th className="pb-3 pr-4">Time</th>
+                  <th className="pb-3 pr-4">Status</th>
+                  <th className="pb-3"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {reports.map((report) => (
+                  <ReportTableRow
+                    key={report.reportId}
+                    report={report}
+                    onVerify={() => handleVerify(report.reportId)}
+                    onReject={() => handleReject(report.reportId)}
+                    onFlag={() => handleFlag(report.reportId)}
+                  />
+                ))}
+              </tbody>
+            </table>
+          </div>
 
-      {filtered.length === 0 && (
-        <p className="text-center text-gray-400 text-sm py-12">
-          No reports match your filters.
-        </p>
+          <div className="lg:hidden">
+            {reports.map((report) => (
+              <ReportCard
+                key={report.reportId}
+                report={report}
+                onVerify={() => handleVerify(report.reportId)}
+                onReject={() => handleReject(report.reportId)}
+                onFlag={() => handleFlag(report.reportId)}
+              />
+            ))}
+          </div>
+
+          {reports.length === 0 && (
+            <p className="text-center text-gray-400 text-sm py-12">
+              No reports match your filters.
+            </p>
+          )}
+        </>
       )}
     </div>
   );
