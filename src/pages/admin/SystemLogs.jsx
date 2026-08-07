@@ -1,41 +1,32 @@
+import { useState } from "react";
 import LogEntry from "../../components/admin/LogEntry";
+import LogEntrySkeleton from "../../components/admin/LogEntrySkeleton";
+import ErrorState from "../../components/admin/ErrorState";
 import PageHeader from "../../components/admin/PageHeader";
+import { useSystemLogs } from "../../hooks/useSystemLogs";
+import { deriveLogColor } from "../../utils/logColor";
+import { formatLogTime } from "../../utils/formatTime";
 
-const logs = [
-  {
-    time: "10:30",
-    message: "Ada N. verified report RQ-2990 (Theft - Wuse Abuja)",
-    color: "green",
-  },
-  { time: "10:00", message: "System auto-flagged RQ-2287", color: "yellow" },
-  {
-    time: "09:44",
-    message: "SOS-118 escalated to Garki police API endpoint",
-    color: "blue",
-  },
-  {
-    time: "09:27",
-    message: "Ada N.rejected report RQ-2990 (Double submission)",
-    color: "green",
-  },
-  {
-    time: "09:22",
-    message: "Nightly analytics job completed — 1,284 total reports indexed",
-    color: "blue",
-  },
-  {
-    time: "09:19",
-    message: "User #4471 suspended after 3 rejected reports in 24h",
-    color: "red",
-  },
-  {
-    time: "09:11",
-    message: "Admin session started — Ada N. (IP 197.210.x.x)",
-    color: "green",
-  },
-];
+const FILTERS = ["All", "Report Actions", "Login Sessions"];
 
 export default function SystemLogs() {
+  const { data: rawLogs, isLoading, isError, refetch } = useSystemLogs();
+  const [activeFilter, setActiveFilter] = useState("All");
+
+  const logs = (rawLogs || []).map((log) => ({
+    time: formatLogTime(log.created_at),
+    message: log.action,
+    color: deriveLogColor(log.action),
+    isReportAction: log.target_report_id !== null,
+  }));
+
+  const filteredLogs = logs.filter((log) => {
+    if (activeFilter === "All") return true;
+    if (activeFilter === "Report Actions") return log.isReportAction;
+    if (activeFilter === "Login Sessions") return !log.isReportAction;
+    return true;
+  });
+
   return (
     <div className="flex-1 bg-gray-50 p-4 sm:p-6 lg:p-8 min-w-0 min-h-screen">
       <PageHeader
@@ -43,8 +34,38 @@ export default function SystemLogs() {
         subtitle="Audit trail of admin actions and system events"
       />
 
+      <div className="flex gap-2 mb-4">
+        {FILTERS.map((f) => (
+          <button
+            key={f}
+            onClick={() => setActiveFilter(f)}
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              activeFilter === f
+                ? "bg-blue-900 text-white"
+                : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50"
+            }`}
+          >
+            {f}
+          </button>
+        ))}
+      </div>
+
       <div className="bg-white rounded-xl border border-gray-100 px-4 sm:px-6">
-        {logs.map((log, i) => (
+        {isError && (
+          <ErrorState message="Couldn't load logs." onRetry={refetch} />
+        )}
+
+        {isLoading && !isError &&
+          Array.from({ length: 6 }).map((_, i) => <LogEntrySkeleton key={i} />)
+        }
+
+        {!isLoading && !isError && filteredLogs.length === 0 && (
+          <p className="text-gray-400 text-sm py-8 text-center">
+            No log entries match this filter.
+          </p>
+        )}
+
+        {!isLoading && !isError && filteredLogs.map((log, i) => (
           <LogEntry
             key={i}
             time={log.time}
