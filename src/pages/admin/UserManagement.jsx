@@ -23,8 +23,17 @@ export default function UserManagement() {
     isSelf: u.id === currentUser?.id,
   }));
 
-  const handleToggle = (userId) => {
-    suspendMutation.mutate(userId);
+  const handleToggle = (userId, currentStatus) => {
+    const action = currentStatus === "Active" ? "suspend" : "reactivate";
+
+    if (
+      action === "suspend" &&
+      !window.confirm("Suspend this user? They'll lose access immediately.")
+    ) {
+      return;
+    }
+
+    suspendMutation.mutate({ userId, action });
   };
 
   return (
@@ -54,13 +63,18 @@ export default function UserManagement() {
                 </tr>
               </thead>
               <tbody>
-                {Array.from({ length: 5 }).map((_, i) => <UserRowSkeleton key={i} />)}
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <UserRowSkeleton key={i} />
+                ))}
               </tbody>
             </table>
 
             <div className="lg:hidden">
               {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="border border-gray-100 rounded-xl p-4 mb-3">
+                <div
+                  key={i}
+                  className="border border-gray-100 rounded-xl p-4 mb-3"
+                >
                   <div className="flex items-center justify-between mb-3">
                     <Skeleton className="h-4 w-24" />
                     <Skeleton className="h-6 w-16 rounded-md" />
@@ -91,7 +105,11 @@ export default function UserManagement() {
                   <UserTableRow
                     key={user.id}
                     user={user}
-                    onToggle={user.isSelf ? undefined : () => handleToggle(user.id)}
+                    onToggle={
+                      user.isSelf
+                        ? undefined
+                        : () => handleToggle(user.id, user.status)
+                    }
                     disabled={user.isSelf}
                   />
                 ))}
@@ -103,7 +121,11 @@ export default function UserManagement() {
                 <UserCard
                   key={user.id}
                   user={user}
-                  onToggle={user.isSelf ? undefined : () => handleToggle(user.id)}
+                  onToggle={
+                    user.isSelf
+                      ? undefined
+                      : () => handleToggle(user.id, user.status)
+                  }
                   disabled={user.isSelf}
                 />
               ))}

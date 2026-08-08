@@ -1,6 +1,7 @@
 import { useState } from "react";
 import FilterBar from "../../components/admin/FilterBar";
 import ReportTableRow from "../../components/admin/ReportTableRow";
+import { useNavigate } from "react-router-dom";
 import ReportCard from "../../components/admin/ReportCard";
 import ReportRowSkeleton from "../../components/admin/ReportRowSkeleton";
 import Skeleton from "../../components/admin/Skeleton";
@@ -20,6 +21,7 @@ export default function ReportManagement() {
   const verifyMutation = useVerifyReport();
   const rejectMutation = useRejectReport();
   const flagMutation = useFlagReport();
+  const navigate = useNavigate();
 
   const {
     data: rawReports,
@@ -43,8 +45,13 @@ export default function ReportManagement() {
   }));
 
   const handleVerify = (reportId) => verifyMutation.mutate(reportId);
-  const handleReject = (reportId) => rejectMutation.mutate(reportId);
+  const handleReject = (reportId) => {
+    if (window.confirm("Reject this report? This action can't be undone.")) {
+      rejectMutation.mutate(reportId);
+    }
+  };
   const handleFlag = (reportId) => flagMutation.mutate(reportId);
+  const handleView = (reportId) => navigate(`/admin/reports/${reportId}`);
 
   return (
     <div className="flex-1 bg-gray-50 p-4 sm:p-6 lg:p-8 min-w-0 min-h-screen">
@@ -81,14 +88,19 @@ export default function ReportManagement() {
                 </tr>
               </thead>
               <tbody>
-                {Array.from({ length: 5 }).map((_, i) => <ReportRowSkeleton key={i} />)}
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <ReportRowSkeleton key={i} />
+                ))}
               </tbody>
             </table>
           </div>
 
           <div className="lg:hidden">
             {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="border border-gray-100 rounded-xl p-4 mb-3">
+              <div
+                key={i}
+                className="border border-gray-100 rounded-xl p-4 mb-3"
+              >
                 <div className="flex items-center justify-between mb-3">
                   <Skeleton className="h-4 w-16" />
                   <Skeleton className="h-6 w-16 rounded-md" />
@@ -125,6 +137,7 @@ export default function ReportManagement() {
                     onVerify={() => handleVerify(report.reportId)}
                     onReject={() => handleReject(report.reportId)}
                     onFlag={() => handleFlag(report.reportId)}
+                    onView={() => handleView(report.reportId)}
                   />
                 ))}
               </tbody>
@@ -139,6 +152,7 @@ export default function ReportManagement() {
                 onVerify={() => handleVerify(report.reportId)}
                 onReject={() => handleReject(report.reportId)}
                 onFlag={() => handleFlag(report.reportId)}
+                onView={() => handleView(report.reportId)}
               />
             ))}
           </div>
