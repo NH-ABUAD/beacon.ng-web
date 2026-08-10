@@ -39,10 +39,11 @@ export default function ReportManagement() {
     type: r.crime_type,
     risk: r.priority,
     location: r.address,
-    reporter: r.anonymous ? "Anonymous" : "—",
+    reporter: r.anonymous ? "Anonymous" : r.reporter.full_name,
     time: timeAgo(r.created_at),
     status: r.status,
   }));
+  
 
   const handleVerify = (reportId) => verifyMutation.mutate(reportId);
   const handleReject = (reportId) => {
@@ -138,6 +139,18 @@ export default function ReportManagement() {
                     onReject={() => handleReject(report.reportId)}
                     onFlag={() => handleFlag(report.reportId)}
                     onView={() => handleView(report.reportId)}
+                    isVerifying={
+                      verifyMutation.isPending &&
+                      verifyMutation.variables === report.reportId
+                    }
+                    isRejecting={
+                      rejectMutation.isPending &&
+                      rejectMutation.variables === report.reportId
+                    }
+                    isFlagging={
+                      flagMutation.isPending &&
+                      flagMutation.variables === report.reportId
+                    }
                   />
                 ))}
               </tbody>
@@ -153,6 +166,18 @@ export default function ReportManagement() {
                 onReject={() => handleReject(report.reportId)}
                 onFlag={() => handleFlag(report.reportId)}
                 onView={() => handleView(report.reportId)}
+                isVerifying={
+                  verifyMutation.isPending &&
+                  verifyMutation.variables === report.reportId
+                }
+                isRejecting={
+                  rejectMutation.isPending &&
+                  rejectMutation.variables === report.reportId
+                }
+                isFlagging={
+                  flagMutation.isPending &&
+                  flagMutation.variables === report.reportId
+                }
               />
             ))}
           </div>

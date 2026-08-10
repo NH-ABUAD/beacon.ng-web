@@ -111,6 +111,10 @@ export default function UserManagement() {
                         : () => handleToggle(user.id, user.status)
                     }
                     disabled={user.isSelf}
+                    isLoading={
+                      suspendMutation.isPending &&
+                      suspendMutation.variables?.userId === user.id
+                    }
                   />
                 ))}
               </tbody>
@@ -127,6 +131,10 @@ export default function UserManagement() {
                       : () => handleToggle(user.id, user.status)
                   }
                   disabled={user.isSelf}
+                  isLoading={
+                    suspendMutation.isPending &&
+                    suspendMutation.variables?.userId === user.id
+                  }
                 />
               ))}
             </div>

@@ -2,6 +2,7 @@ import StatCard from "../../components/admin/StatCard";
 import StatCardSkeleton from "../../components/admin/StatCardSkeleton";
 import ReportRow from "../../components/admin/ReportRow";
 import CrimeTypeBar from "../../components/admin/CrimeTypeBar";
+import { useNavigate } from "react-router-dom";
 import WeeklyBarChart from "../../components/admin/WeeklyBarChart";
 import PageHeader from "../../components/admin/PageHeader";
 import DashboardReportCard from "../../components/admin/DashboardReportCard";
@@ -25,6 +26,9 @@ export default function DashboardOverview() {
   const { data: recentReports, isLoading: reportsLoading } = useRecentReports();
   const verifyMutation = useVerifyReport();
   const rejectMutation = useRejectReport();
+  const navigate = useNavigate();
+  const handleView = (reportId) => navigate(`/admin/reports/${reportId}`);
+  const handleViewAll = () => navigate('/admin/reports')
 
   if (overviewLoading) {
     return (
@@ -109,7 +113,9 @@ export default function DashboardOverview() {
         <div className="lg:col-span-2 bg-white rounded-xl border border-gray-100 p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-bold text-gray-900">Recent Reports</h2>
-            <button className="text-sm text-gray-400 hover:text-gray-600">
+            <button className="text-sm text-gray-400 hover:text-gray-600"
+            onClick={handleViewAll}
+            >
               View all
             </button>
           </div>
@@ -134,6 +140,7 @@ export default function DashboardOverview() {
                     status={report.status}
                     onVerify={() => verifyMutation.mutate(report.reportId)}
                     onReject={() => rejectMutation.mutate(report.reportId)}
+                    onView={() => handleView(report.reportId)}
                   />
                 ))}
               </div>
@@ -147,6 +154,7 @@ export default function DashboardOverview() {
                     status={report.status}
                     onVerify={() => verifyMutation.mutate(report.reportId)}
                     onReject={() => rejectMutation.mutate(report.reportId)}
+                    onView={() => handleView(report.reportId)}
                   />
                 ))}
               </div>

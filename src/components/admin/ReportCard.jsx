@@ -2,7 +2,7 @@ import RiskBadge from "./RiskBadge";
 import StatusBadge from "./StatusBadge";
 import ReportActions from "./ReportActions";
 
-export default function ReportCard({ report }) {
+export default function ReportCard({ report, onVerify, onReject, onFlag, onView }) {
   const { id, type, risk, location, reporter, time, status } = report;
 
   return (
@@ -16,7 +16,7 @@ export default function ReportCard({ report }) {
 
       <div className="grid grid-cols-2 gap-y-2 text-xs text-gray-500 mb-3">
         <div>
-          <span className="block text-gray-400">Risk</span>
+          <span className="block text-gray-400 mb-2">Risk</span>
           <RiskBadge level={risk} />
         </div>
         <div>
@@ -35,10 +35,10 @@ export default function ReportCard({ report }) {
 
       <ReportActions
         status={status}
-        onVerify={() => console.log("verify", id)}
-        onReject={() => console.log("reject", id)}
-        onFlag={() => console.log("flag", id)}
-        onView={() => console.log("view", id)}
+        onVerify={onVerify}
+        onReject={onReject}
+        onFlag={onFlag}
+        onView={onView}
       />
     </div>
   );

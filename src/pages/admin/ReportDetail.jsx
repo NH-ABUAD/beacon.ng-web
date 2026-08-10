@@ -55,7 +55,7 @@ export default function ReportDetail() {
     priority,
     address,
     anonymous,
-    reporter_name,
+    reporter,
     created_at,
     status,
     description,
@@ -110,7 +110,7 @@ export default function ReportDetail() {
               Reporter
             </p>
             <p className="text-sm text-gray-800">
-              {anonymous ? "Anonymous" : reporter_name || "—"}
+              {anonymous ? "Anonymous" : reporter.full_name || "—"}
             </p>
           </div>
           {latitude != null && longitude != null && (
@@ -133,6 +133,7 @@ export default function ReportDetail() {
             latitude={latitude}
             longitude={longitude}
             label={address}
+            risk={priority}
           />
         </div>
 
@@ -173,22 +174,25 @@ export default function ReportDetail() {
           <div className="flex items-center gap-2 pt-4 border-t border-gray-100">
             <button
               onClick={() => verifyMutation.mutate(reportId)}
-              className="px-4 py-2 rounded-md bg-green-100 text-green-700 text-sm font-medium hover:bg-green-200 transition-colors"
+              disabled={verifyMutation.isPending}
+              className="px-4 py-2 rounded-md bg-green-100 text-green-700 text-sm font-medium hover:bg-green-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Verify
+              {verifyMutation.isPending ? "Verifying..." : "Verify"}
             </button>
             <button
               onClick={handleReject}
-              className="px-4 py-2 rounded-md bg-gray-100 text-gray-600 text-sm font-medium hover:bg-gray-200 transition-colors"
+              disabled={rejectMutation.isPending}
+              className="px-4 py-2 rounded-md bg-gray-100 text-gray-600 text-sm font-medium hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Reject
+              {rejectMutation.isPending ? "Rejecting..." : "Reject"}
             </button>
             {status !== "Flagged" && (
               <button
                 onClick={() => flagMutation.mutate(reportId)}
-                className="px-4 py-2 rounded-md bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition-colors"
+                disabled={flagMutation.isPending}
+                className="px-4 py-2 rounded-md bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Flag
+                {flagMutation.isPending ? "Flagging..." : "Flag"}
               </button>
             )}
           </div>
