@@ -10,6 +10,7 @@ import SystemLogs from "./pages/admin/SystemLogs";
 import Settings from "./pages/admin/Settings";
 import Login from "./auth/AdminLogin";
 import ProtectedRoute from "./auth/ProtectedRoute";
+import ReportDetail from "./pages/admin/ReportDetail";
 
 export const router = createBrowserRouter([
   { path: "/", element: <LandingPage /> },
@@ -38,6 +39,14 @@ export const router = createBrowserRouter([
             handle: {
               title: "Report Management",
               subtitle: "Review, verify, and manage incoming reports",
+            },
+          },
+          {
+            path: "reports/:id",
+            element: <ReportDetail />,
+            handle: {
+              title: "Report Detail",
+              subtitle: "",
             },
           },
           {

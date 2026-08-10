@@ -2,7 +2,7 @@ import RiskBadge from "./RiskBadge";
 import StatusBadge from "./StatusBadge";
 import ReportActions from "./ReportActions";
 
-export default function ReportTableRow({ report }) {
+export default function ReportTableRow({ report, onVerify, onReject, onFlag, onView }) {
   const { id, type, risk, location, reporter, time, status } = report;
 
   return (
@@ -17,10 +17,10 @@ export default function ReportTableRow({ report }) {
       <td className="py-4">
         <ReportActions
           status={status}
-          onVerify={() => console.log("verify", id)}
-          onReject={() => console.log("reject", id)}
-          onFlag={() => console.log("flag", id)}
-          onView={() => console.log("view", id)}
+          onVerify={onVerify}
+          onReject={onReject}
+          onFlag={onFlag}
+          onView={onView}
         />
       </td>
     </tr>

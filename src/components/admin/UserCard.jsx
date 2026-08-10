@@ -1,7 +1,7 @@
 import UserStatusBadge from "./UserStatusBadge";
 import UserActions from "./UserActions";
 
-export default function UserCard({ user, onToggle }) {
+export default function UserCard({ user, onToggle, disabled, isLoading }) {
   const { name, role, reportsSubmitted, joined, status } = user;
 
   return (
@@ -24,7 +24,7 @@ export default function UserCard({ user, onToggle }) {
         </div>
       </div>
 
-      <UserActions status={status} onToggle={onToggle} />
+      <UserActions status={status} onToggle={onToggle} disabled={disabled} isLoading={isLoading} />
     </div>
   );
 }
